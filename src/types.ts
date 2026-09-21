@@ -1,7 +1,7 @@
 export type NavSection =
   | 'home'
   | 'about'
-  | 'tale'
+  | 'book'
   | 'articles'
   | 'videos'
   | 'marketplace'
@@ -13,20 +13,14 @@ export interface Article {
   title: string;
   summary: string;
   body: string;
-  category:
-    | 'Business Ideas'
-    | 'Leadership'
-    | 'Mindset'
-    | 'Innovation'
-    | 'Risk Management'
-    | 'Growth'
-    | 'Startup Guides';
+  category: string;
   readTime: string;
   publishedAt: string;
   image: string;
   featured?: boolean;
   tags: string[];
   authorNote?: string;
+  externalUrl?: string;
 }
 
 export interface Video {
@@ -52,14 +46,7 @@ export interface BookPrinciple {
 export interface MarketplaceItem {
   id: string;
   title: string;
-  category:
-    | 'Luxury Cars'
-    | 'Real Estate'
-    | 'Motorcycles'
-    | 'Technology Services'
-    | 'Business Dealers'
-    | 'Entrepreneur Books'
-    | 'Referral Programs';
+  category: string;
   image: string;
   description: string;
   priceOrValue: string;

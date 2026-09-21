@@ -1,161 +1,125 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { NavSection } from '../types';
 import { siteConfig } from '../config/siteConfig';
 import gvLogo from '../assets/images/gv-logo.png';
+
 interface NavbarProps {
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
 }
 
+const navItems: { id: NavSection; label: string }[] = [
+  { id: 'about', label: 'About' },
+  { id: 'book', label: 'The Book' },
+  { id: 'articles', label: 'Reading' },
+  { id: 'videos', label: 'Talks' },
+  { id: 'marketplace', label: 'Marketplace' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navItems: { id: NavSection; label: string }[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'tale', label: 'The Tale' },
-    { id: 'articles', label: 'Articles' },
-    { id: 'videos', label: 'Videos' },
-    { id: 'marketplace', label: 'Marketplace' },
-    { id: 'contact', label: 'Contact' },
-  ];
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
-  const handleLinkClick = (id: NavSection) => {
+  const go = (id: NavSection) => {
     onNavigate(id);
-    setMobileMenuOpen(false);
+    setMenuOpen(false);
   };
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/90 backdrop-blur-md border-b border-gray-100 shadow-xs py-3.5'
-          : 'bg-transparent py-5'
+      className={`sticky top-0 z-40 bg-paper transition-colors duration-200 ${
+        scrolled || menuOpen ? 'border-b border-line' : 'border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Logo Left */}
+      <div className="shell flex h-16 items-center justify-between gap-6 md:h-20">
         <button
-          onClick={() => handleLinkClick('home')}
+          onClick={() => go('home')}
           id="nav-logo-btn"
-          className="flex items-center gap-2 group text-left focus:outline-hidden"
+          className="flex items-center gap-2.5 text-left"
         >
-          <img src={gvLogo} alt="Global Mogul Entrepreneurs Lab" className="w-8 h-8 object-contain" />
-          <div>
-            <span className="block text-sm sm:text-base font-bold tracking-tight text-[#111111] font-sans">
-              {siteConfig.author.company}
-            </span>
-            <span className="block text-[10px] text-gray-400 font-semibold tracking-wider uppercase -mt-1">
-              Fidel Castrol Platform
-            </span>
-          </div>
+          <img src={gvLogo} alt="" className="h-7 w-7 object-contain" />
+          <span className="font-display text-[15px] font-semibold leading-tight tracking-tight">
+            {siteConfig.author.company}
+          </span>
         </button>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-[#F7F7F5]/80 backdrop-blur-sm p-1.5 rounded-full border border-gray-200/60 shadow-2xs">
+        <nav className="hidden items-center gap-7 md:flex">
           {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+            const active = activeSection === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => handleLinkClick(item.id)}
+                onClick={() => go(item.id)}
                 id={`nav-link-${item.id}`}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 relative ${
-                  isActive
-                    ? 'text-[#111111] font-semibold'
-                    : 'text-gray-600 hover:text-[#111111]'
+                className={`relative py-1 text-sm transition-colors ${
+                  active ? 'text-ink' : 'text-muted hover:text-ink'
                 }`}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="activeNavPill"
-                    className="absolute inset-0 bg-white rounded-full shadow-2xs border border-gray-100"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
+                {item.label}
+                <span
+                  className={`absolute -bottom-0.5 left-0 h-px bg-clay transition-all duration-300 ${
+                    active ? 'w-full' : 'w-0'
+                  }`}
+                />
               </button>
             );
           })}
         </nav>
 
-        {/* Action Button Right */}
-        <div className="hidden md:flex items-center gap-3">
-          <button
-            onClick={() => handleLinkClick('tale')}
-            id="nav-[#C8A44D]-cta"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#111111] hover:bg-black text-white text-xs font-medium rounded-full transition-all duration-200 shadow-xs hover:shadow-md group"
-          >
-            <span>The Book</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A44D] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </button>
-        </div>
-
-        {/* Mobile Hamburger Button */}
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          id="nav-mobile-toggle-btn"
-          className="md:hidden p-2 text-[#111111] rounded-lg hover:bg-gray-100 transition-colors"
-          aria-label="Toggle Menu"
+          onClick={() => go('contact')}
+          id="nav-contact-cta"
+          className="btn btn-line hidden px-5 py-2.5 text-[13px] md:inline-flex"
         >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          Get in touch
+        </button>
+
+        <button
+          onClick={() => setMenuOpen((v) => !v)}
+          id="nav-mobile-toggle-btn"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          className="-mr-2 p-2 text-ink md:hidden"
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-            className="md:hidden bg-white/98 backdrop-blur-xl border-b border-gray-100 px-6 py-6 shadow-xl overflow-hidden"
-          >
-            <div className="flex flex-col space-y-2">
-              {navItems.map((item) => (
+      {menuOpen && (
+        <div className="anim-fade border-t border-line bg-paper md:hidden">
+          <nav className="shell flex flex-col py-2">
+            {[{ id: 'home' as NavSection, label: 'Home' }, ...navItems, { id: 'contact' as NavSection, label: 'Contact' }].map(
+              (item) => (
                 <button
                   key={item.id}
-                  onClick={() => handleLinkClick(item.id)}
+                  onClick={() => go(item.id)}
                   id={`mobile-nav-${item.id}`}
-                  className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-colors flex items-center justify-between ${
-                    activeSection === item.id
-                      ? 'bg-[#F7F7F5] text-[#111111] font-semibold border border-gray-200/60'
-                      : 'text-gray-600 hover:bg-gray-50'
+                  className={`flex items-center justify-between border-b border-line py-4 text-left font-display text-xl tracking-tight last:border-b-0 ${
+                    activeSection === item.id ? 'text-clay' : 'text-ink'
                   }`}
                 >
-                  <span>{item.label}</span>
-                  {activeSection === item.id && (
-                    <span className="w-2 h-2 rounded-full bg-[#C8A44D]" />
-                  )}
+                  {item.label}
                 </button>
-              ))}
-
-              <div className="pt-4 border-t border-gray-100">
-                <button
-                  onClick={() => handleLinkClick('contact')}
-                  id="mobile-nav-cta"
-                  className="w-full flex items-center justify-center gap-2 py-3 bg-[#111111] text-white rounded-xl text-sm font-medium shadow-sm"
-                >
-                  <Sparkles className="w-4 h-4 text-[#C8A44D]" />
-                  <span>Connect with Fidel</span>
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              )
+            )}
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

@@ -1,98 +1,50 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { quotesData } from '../data/siteData';
 
 export const QuotesSection: React.FC = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [index, setIndex] = useState(0);
+  const quote = quotesData[index];
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % quotesData.length);
-    }, 8000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? quotesData.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % quotesData.length);
-  };
-
-  const activeQuote = quotesData[currentIndex];
+  const step = (dir: 1 | -1) =>
+    setIndex((prev) => (prev + dir + quotesData.length) % quotesData.length);
 
   return (
-    <section className="py-28 sm:py-36 bg-[#111111] text-white relative overflow-hidden my-12">
-      {/* Background Subtle Gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-900/20 via-transparent to-transparent pointer-events-none" />
+    <section className="bg-ink py-20 text-paper md:py-28">
+      <div className="shell">
+        <p className="eyebrow text-paper/50">Worth keeping in mind</p>
 
-      <div className="max-w-5xl mx-auto px-6 lg:px-8 relative z-10 text-center">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 text-[#C8A44D] mb-10 border border-white/10">
-          <Quote className="w-6 h-6" />
-        </div>
+        <figure key={quote.id} className="anim-fade mt-8 md:mt-12">
+          <blockquote className="max-w-4xl font-display text-[clamp(1.75rem,4.2vw,3.25rem)] leading-[1.12] font-medium tracking-[-0.03em]">
+            “{quote.text}”
+          </blockquote>
+          <figcaption className="mt-8 text-sm text-paper/60">
+            <span className="text-paper">{quote.author}</span> — {quote.title}
+          </figcaption>
+        </figure>
 
-        {/* Animated Quote Moment */}
-        <div className="min-h-[220px] sm:min-h-[260px] flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeQuote.id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-8"
+        <div className="mt-12 flex items-center gap-6 border-t border-paper/15 pt-6">
+          <div className="flex gap-2">
+            <button
+              onClick={() => step(-1)}
+              id="quote-prev-btn"
+              aria-label="Previous quote"
+              className="border border-paper/25 p-2.5 text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
             >
-              <p className="text-3xl sm:text-5xl md:text-6xl font-bold font-editorial text-white leading-[1.18] tracking-tight max-w-4xl mx-auto">
-                "{activeQuote.text}"
-              </p>
-
-              <div className="space-y-1">
-                <div className="text-xl font-bold font-editorial text-[#C8A44D]">
-                  — {activeQuote.author}
-                </div>
-                <div className="text-xs text-gray-400 uppercase tracking-widest font-sans font-medium">
-                  {activeQuote.title}
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Slider Controls */}
-        <div className="mt-12 flex items-center justify-center gap-6">
-          <button
-            onClick={handlePrev}
-            id="quote-prev-btn"
-            className="p-3 rounded-full bg-white/5 hover:bg-white/20 text-white transition-colors border border-white/10"
-            aria-label="Previous quote"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {/* Indicators */}
-          <div className="flex items-center gap-2">
-            {quotesData.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentIndex(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  currentIndex === idx ? 'w-8 bg-[#C8A44D]' : 'w-2 bg-white/20'
-                }`}
-                aria-label={`Go to quote ${idx + 1}`}
-              />
-            ))}
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => step(1)}
+              id="quote-next-btn"
+              aria-label="Next quote"
+              className="border border-paper/25 p-2.5 text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
-
-          <button
-            onClick={handleNext}
-            id="quote-next-btn"
-            className="p-3 rounded-full bg-white/5 hover:bg-white/20 text-white transition-colors border border-white/10"
-            aria-label="Next quote"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          <span className="text-sm tabular-nums text-paper/50">
+            {String(index + 1).padStart(2, '0')} / {String(quotesData.length).padStart(2, '0')}
+          </span>
         </div>
       </div>
     </section>

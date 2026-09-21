@@ -1,6 +1,3 @@
-import fidelPortrait from '../assets/images/fidel_portrait_1784735748689.jpg';
-import bookCover from '../assets/images/book_cover_1784735759839.jpg';
-import editorialHero from '../assets/images/editorial_hero_1784735773312.jpg';
 import marketplaceCar from '../assets/images/marketplace_car_1784735787393.jpg';
 import entrepreneurMagazineCover from '../assets/images/entrepreneur-magazine-cover.jpg';
 import founderInstituteCover from '../assets/images/founder-institute-cover.jpg';
@@ -13,13 +10,6 @@ import {
   QuoteItem,
   TimelineEvent,
 } from '../types';
-
-export const assets = {
-  fidelPortrait,
-  bookCover,
-  editorialHero,
-  marketplaceCar,
-};
 
 export const bookPrinciples: BookPrinciple[] = [
   {
@@ -316,11 +306,11 @@ export const timelineEvents: TimelineEvent[] = [
     subtitle: 'Codifying Practical Business Knowledge',
     description:
       'Published the definitive guide detailing risk optimization, change management, and personal accountability for modern founders.',
-    highlightStat: 'International Bestseller',
+    highlightStat: 'Published 2024',
   },
   {
     year: '2026',
-    title: 'Enclave Platform & Global Keynote Series',
+    title: 'Marketplace and global keynote series',
     subtitle: 'Building a World-Class Network of Executing Builders',
     description:
       'Expanding global advisory, luxury marketplace, and venture studio capabilities across London, Dubai, and emerging economic hubs.',

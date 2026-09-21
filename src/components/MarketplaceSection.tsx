@@ -1,252 +1,205 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ExternalLink, Sparkles, MapPin, CheckCircle2, X, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { marketplaceItems } from '../data/siteData';
 import { MarketplaceItem } from '../types';
+import { Reveal } from './Reveal';
+
+/** Derived from the listings themselves, so empty filters never show up. */
+const categories = ['All', ...Array.from(new Set(marketplaceItems.map((i) => i.category)))];
 
 export const MarketplaceSection: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [inquiryModalItem, setInquiryModalItem] = useState<MarketplaceItem | null>(null);
-  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [category, setCategory] = useState('All');
+  const [enquiry, setEnquiry] = useState<MarketplaceItem | null>(null);
+  const [sent, setSent] = useState(false);
 
-  const categories = [
-    'All',
-    'Luxury Cars',
-    'Real Estate',
-    'Motorcycles',
-    'Technology Services',
-    'Entrepreneur Books',
-    'Referral Programs',
-  ];
-
-  const filteredItems = marketplaceItems.filter(
-    (item) => selectedCategory === 'All' || item.category === selectedCategory
+  const items = marketplaceItems.filter(
+    (item) => category === 'All' || item.category === category
   );
 
-  const handleInquirySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormSubmitted(true);
-    setTimeout(() => {
-      setFormSubmitted(false);
-      setInquiryModalItem(null);
-    }, 2500);
+  useEffect(() => {
+    if (!enquiry) return;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setEnquiry(null);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [enquiry]);
+
+  const close = () => {
+    setEnquiry(null);
+    setSent(false);
   };
 
   return (
-    <section id="marketplace" className="py-24 bg-[#F7F7F5] border-y border-gray-200/60 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-xs font-semibold text-[#111111] uppercase tracking-widest">
-            <Sparkles className="w-3.5 h-3.5 text-[#C8A44D]" />
-            <span>Enclave Luxury Marketplace</span>
-          </div>
-          <h2 className="text-4xl sm:text-5xl font-bold font-editorial text-[#111111] tracking-tight">
-            Curated Assets & Executive Offerings
-          </h2>
-          <p className="text-base text-gray-600 font-sans leading-relaxed">
-            Exclusive mobility fleets, real estate estates, technology services, and syndicate partnership opportunities.
+    <section id="marketplace" className="py-14 md:py-20">
+      <div className="shell">
+        <header className="max-w-2xl">
+          <p className="eyebrow">Marketplace</p>
+          <h1 className="heading mt-4">Things we are currently moving</h1>
+          <p className="lede mt-5">
+            Vehicles, property, services and partnership slots. Every listing is handled directly —
+            send a note and you get a person, not a queue.
           </p>
-        </div>
+        </header>
 
-        {/* Category Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-12 justify-start sm:justify-center scrollbar-none">
+        <div className="rule no-bar mt-12 flex gap-2 overflow-x-auto pt-8">
           {categories.map((cat) => (
             <button
               key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              onClick={() => setCategory(cat)}
               id={`marketplace-cat-${cat.toLowerCase().replace(/\s+/g, '-')}`}
-              className={`px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedCategory === cat
-                  ? 'bg-[#111111] text-white shadow-sm'
-                  : 'bg-white text-gray-600 hover:text-black border border-gray-200/80'
-              }`}
+              className={`chip ${category === cat ? 'chip-on' : ''}`}
             >
               {cat}
             </button>
           ))}
         </div>
 
-        {/* Marketplace Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredItems.map((item) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="bg-white rounded-3xl overflow-hidden border border-gray-200/80 shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-            >
-              <div className="space-y-4">
-                {/* Image */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-104 transition-transform duration-700"
-                    referrerPolicy="no-referrer"
-                  />
-                  {item.badge && (
-                    <div className="absolute top-4 left-4 bg-[#111111] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-                      {item.badge}
-                    </div>
-                  )}
-                  {item.location && (
-                    <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-semibold text-gray-800 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#C8A44D]" />
-                      <span>{item.location}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Content */}
-                <div className="p-6 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                    <span>{item.category}</span>
-                    <span className="text-[#C8A44D] font-bold">{item.priceOrValue}</span>
+        {items.length > 0 ? (
+          <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((item, i) => (
+              <Reveal key={item.id} delay={(i % 3) * 80}>
+                <article className="group flex h-full flex-col">
+                  <div className="frame aspect-[4/3]">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="transition-opacity duration-300 group-hover:opacity-90"
+                    />
                   </div>
 
-                  <h3 className="text-xl font-bold font-editorial text-[#111111] leading-snug group-hover:text-[#C8A44D] transition-colors">
-                    {item.title}
-                  </h3>
+                  <p className="eyebrow mt-5">
+                    {item.category}
+                    {item.location ? ` · ${item.location}` : ''}
+                  </p>
 
-                  <p className="text-xs text-gray-600 leading-relaxed font-sans line-clamp-3">
+                  <h2 className="mt-2.5 font-display text-xl leading-snug tracking-tight">
+                    {item.title}
+                  </h2>
+
+                  <p className="mt-1.5 font-display text-base tracking-tight text-clay">
+                    {item.priceOrValue}
+                  </p>
+
+                  <p className="mt-3 text-sm leading-relaxed text-ink-soft line-clamp-3">
                     {item.description}
                   </p>
 
-                  <div className="pt-2 space-y-1.5 border-t border-gray-100 text-xs text-gray-700">
-                    {item.features.map((feat, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#C8A44D] shrink-0" />
-                        <span className="line-clamp-1">{feat}</span>
-                      </div>
+                  <ul className="mt-4 space-y-1.5 text-[13px] text-muted">
+                    {item.features.slice(0, 3).map((feature) => (
+                      <li key={feature} className="flex gap-2.5">
+                        <span className="mt-2 h-px w-3 shrink-0 bg-line" />
+                        <span className="line-clamp-1">{feature}</span>
+                      </li>
                     ))}
+                  </ul>
+
+                  <div className="mt-auto flex items-center gap-5 pt-6">
+                    <button
+                      onClick={() => setEnquiry(item)}
+                      id={`marketplace-inquire-btn-${item.id}`}
+                      className="btn btn-line px-5 py-2.5 text-[13px]"
+                    >
+                      Enquire
+                    </button>
+                    {item.externalUrl && (
+                      <a
+                        href={item.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-quiet inline-flex items-center gap-1.5 text-[13px]"
+                      >
+                        View listing
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                   </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="p-6 pt-0 flex items-center gap-3">
-                <button
-                  onClick={() => setInquiryModalItem(item)}
-                  id={`marketplace-inquire-btn-${item.id}`}
-                  className="flex-1 py-3 bg-[#111111] hover:bg-black text-white font-semibold text-xs rounded-xl transition-all shadow-sm"
-                >
-                  Contact Concierge
-                </button>
-
-                {item.externalUrl && (
-                  <a
-                    href={item.externalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-3 bg-gray-100 hover:bg-gray-200 text-[#111111] rounded-xl transition-colors"
-                    title="View external listing"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <p className="rule mt-12 py-20 text-center text-ink-soft">
+            Nothing listed under {category} right now.
+          </p>
+        )}
       </div>
 
-      {/* Inquiry Modal */}
-      <AnimatePresence>
-        {inquiryModalItem && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl p-8 border border-gray-100"
-            >
-              <button
-                onClick={() => setInquiryModalItem(null)}
-                className="absolute top-5 right-5 text-gray-400 hover:text-black p-2 rounded-full hover:bg-gray-100"
-              >
-                <X className="w-5 h-5" />
+      {enquiry && (
+        <div
+          className="anim-fade fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Enquire about ${enquiry.title}`}
+          onClick={close}
+        >
+          <div
+            className="anim-rise w-full max-w-lg bg-paper p-6 sm:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-6">
+              <div>
+                <p className="eyebrow">{enquiry.category}</p>
+                <h2 className="mt-2 font-display text-2xl tracking-tight">{enquiry.title}</h2>
+              </div>
+              <button onClick={close} aria-label="Close" className="link-quiet -mr-2 -mt-1 p-2">
+                <X className="h-5 w-5" />
               </button>
+            </div>
 
-              {formSubmitted ? (
-                <div className="text-center py-12 space-y-4">
-                  <div className="w-16 h-16 rounded-full bg-green-50 text-green-600 mx-auto flex items-center justify-center">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-2xl font-bold font-editorial text-[#111111]">
-                    Inquiry Received
-                  </h3>
-                  <p className="text-sm text-gray-600 font-sans">
-                    Thank you. Our executive concierge team will review your inquiry for{' '}
-                    <strong>{inquiryModalItem.title}</strong> and respond within 24 hours.
-                  </p>
+            {sent ? (
+              <div className="rule mt-8 pt-8">
+                <p className="font-display text-xl tracking-tight">Thanks — that's with us.</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
+                  We'll come back to you about {enquiry.title} within a day.
+                </p>
+                <button onClick={close} className="btn btn-line mt-7">
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSent(true);
+                }}
+                className="rule mt-8 space-y-6 pt-8"
+              >
+                <div>
+                  <label className="field-label" htmlFor="enquiry-name">
+                    Name
+                  </label>
+                  <input id="enquiry-name" required type="text" className="field" placeholder="Your name" />
                 </div>
-              ) : (
-                <form onSubmit={handleInquirySubmit} className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 text-[#C8A44D] text-xs font-semibold rounded-full uppercase tracking-wider mb-2">
-                    {inquiryModalItem.category}
-                  </div>
-
-                  <h3 className="text-2xl font-bold font-editorial text-[#111111]">
-                    Inquire: {inquiryModalItem.title}
-                  </h3>
-
-                  <p className="text-xs text-gray-500 font-sans">
-                    Direct confidential access through Global Mogul Entrepreneurs Lab Concierge.
-                  </p>
-
-                  <div className="space-y-3 pt-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
-                        Full Name *
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        placeholder="John Doe"
-                        className="w-full px-4 py-2.5 bg-[#F7F7F5] border border-gray-200 rounded-xl text-xs font-medium focus:outline-hidden focus:border-[#C8A44D] text-[#111111]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
-                        Corporate / Private Email *
-                      </label>
-                      <input
-                        required
-                        type="email"
-                        placeholder="john@firm.com"
-                        className="w-full px-4 py-2.5 bg-[#F7F7F5] border border-gray-200 rounded-xl text-xs font-medium focus:outline-hidden focus:border-[#C8A44D] text-[#111111]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase text-gray-500 mb-1">
-                        Message / Timeline
-                      </label>
-                      <textarea
-                        rows={3}
-                        defaultValue={`I am interested in ${inquiryModalItem.title}. Please send full specifications.`}
-                        className="w-full px-4 py-2.5 bg-[#F7F7F5] border border-gray-200 rounded-xl text-xs font-medium focus:outline-hidden focus:border-[#C8A44D] text-[#111111]"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3 bg-[#111111] hover:bg-black text-white font-semibold text-xs rounded-xl shadow-md flex items-center justify-center gap-2"
-                  >
-                    <Send className="w-4 h-4 text-[#C8A44D]" />
-                    <span>Submit Private Inquiry</span>
-                  </button>
-                </form>
-              )}
-            </motion.div>
+                <div>
+                  <label className="field-label" htmlFor="enquiry-email">
+                    Email
+                  </label>
+                  <input id="enquiry-email" required type="email" className="field" placeholder="you@company.com" />
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="enquiry-message">
+                    Message
+                  </label>
+                  <textarea
+                    id="enquiry-message"
+                    rows={3}
+                    className="field resize-none"
+                    defaultValue={`I'm interested in ${enquiry.title}. Could you send full details?`}
+                  />
+                </div>
+                <button type="submit" className="btn btn-solid w-full">
+                  Send enquiry
+                </button>
+              </form>
+            )}
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </section>
   );
 };

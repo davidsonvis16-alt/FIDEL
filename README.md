@@ -1,20 +1,38 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Global Mogul Entrepreneurs Lab
 
-# Run and deploy your AI Studio app
+The website of Fidel Castrol — founder of Global Mogul Entrepreneurs Lab and author of
+*The Entrepreneurial Tale*.
 
-This contains everything you need to run your app locally.
+Built with React, Vite, TypeScript and Tailwind CSS v4.
 
-View your app in AI Studio: https://ai.studio/apps/62496d5f-96ac-4162-94d1-82b83a7e2c77
+## Run locally
 
-## Run Locally
+**Prerequisites:** Node.js 18+
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
 
+## Other commands
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+npm run build    # production build into dist/
+npm run preview  # serve the production build
+npm run lint     # typecheck with tsc
+```
+
+## Structure
+
+```
+src/
+  index.css          design tokens, base styles and shared component classes
+  App.tsx            routing and page composition
+  config/            site-wide copy (name, book, contact details, socials)
+  data/              articles, talks, marketplace listings, quotes, timeline
+  components/        one file per section, plus Reveal, Markdown and shared cards
+```
+
+Design tokens (colours, type, spacing helpers such as `.shell`, `.btn`, `.field`)
+live in `src/index.css` under `@theme` and `@layer components`. Change them there
+rather than in individual components.
