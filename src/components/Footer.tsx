@@ -99,14 +99,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             © {new Date().getFullYear()} {siteConfig.author.company}
           </p>
           <p>
-            Built by{' '}
+            Created by{' '}
             <a
-              href="https://portfolio-e-mu.vercel.app/"
+              href="https://tessy.co.ke"
               target="_blank"
               rel="noopener noreferrer"
               className="text-paper/80 underline underline-offset-4 transition-colors hover:text-paper"
             >
-              Eden
+              Tessy
             </a>
           </p>
         </div>
